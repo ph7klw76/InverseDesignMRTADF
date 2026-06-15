@@ -14,12 +14,12 @@ The v23 pipeline treats molecular discovery as a constrained optimization proble
 
 The pipeline seeks candidates that maximize a reliability-gated utility function:
 
-\[
+\$
 x^\star
 =
 \arg\max_{x \in \mathcal{C}}
 S_{\mathrm{final}}(x),
-\]
+\$
 
 where \(\mathcal{C}\) is the set of generated candidates that survive molecular validity, MR-TADF motif, synthetic-accessibility, duplicate, and applicability-domain integrity filters.
 
@@ -31,15 +31,15 @@ The key idea is that v23 does not optimize predicted photophysics alone. Instead
 
 The generator starts from a set of seed molecules:
 
-\[
+\$
 \mathcal{S}
 =
 \{x_1, x_2, \ldots, x_n\}.
-\]
+\$
 
 For each seed \(x_i\), the pipeline detects an MR core, assigns a scaffold family, labels atom-site roles, and identifies permitted edit sites. Each seed is transformed into a site catalogue:
 
-\[
+\$
 \Gamma(x_i)
 =
 \left(
@@ -49,11 +49,11 @@ For each seed \(x_i\), the pipeline detects an MR core, assigns a scaffold famil
 \mathrm{allowed\ sites},
 \mathrm{allowed\ operators}
 \right).
-\]
+\$
 
 The generated design space is therefore not the set of all possible molecular graphs. It is the set of molecules reachable from seed structures through chemically permitted graph edits:
 
-\[
+\$
 \mathcal{G}
 =
 \left\{
@@ -63,7 +63,7 @@ x_i \in \mathcal{S},
 \;
 T_k \in \mathcal{T}_{\mathrm{allowed}}(x_i)
 \right\},
-\]
+\$
 
 where \(T_k\) denotes a molecular graph transformation and \(\mathcal{T}_{\mathrm{allowed}}(x_i)\) is the set of edits allowed by the seed’s scaffold family and atom-role map.
 
@@ -71,20 +71,20 @@ where \(T_k\) denotes a molecular graph transformation and \(\mathcal{T}_{\mathr
 
 Each atom is assigned a role such as frozen, HOMO-like, LUMO-like, overlap, perimeter, steric, node-safe, moderate, or forbidden. The permission function can be written abstractly as:
 
-\[
+\$
 A(f,r,t)
 =
 \begin{cases}
 1, & \text{if edit type } t \text{ is allowed for scaffold family } f \text{ and atom role } r,\\
 0, & \text{otherwise}.
 \end{cases}
-\]
+\$
 
 An edit is attempted only if:
 
-\[
+\$
 A(f(x), r_j(x), t) = 1,
-\]
+\$
 
 where \(f(x)\) is the scaffold family of molecule \(x\), \(r_j(x)\) is the role of atom \(j\), and \(t\) is the proposed edit type.
 
@@ -94,9 +94,9 @@ This prevents destructive edits at frontier-sensitive positions while permitting
 
 During generation, each worker samples an operator from a weighted distribution:
 
-\[
+\$
 P(T_k) = \frac{w_k}{\sum_j w_j}.
-\]
+\$
 
 The operator set includes fluorination, methylation, aza/diaza substitution, F+aza coupled edits, tert-butyl substitution, donor grafting, cyano substitution, sulfur oxidation, benzannulation, rim-BN extension, phosphorus insertion, carbonyl-MR annulation, QAO/DiKTa extension, BON fusion, rim-BON fusion, multi-boron fusion, direct double borylation, spirofluorene fusion, spiro locks, sulfur locks, chalcogen locks, site-specific chalcogen scans, and O→S/O→Se position scans.
 
@@ -106,11 +106,11 @@ Each generated product is then sanitized and converted into a canonical molecula
 
 A generated candidate \(x\) is retained only if it passes a hard-filter indicator:
 
-\[
+\$
 H(x)
 =
 \prod_m h_m(x),
-\]
+\$
 
 where each \(h_m(x)\in\{0,1\}\) corresponds to one chemical validity criterion.
 
@@ -132,7 +132,7 @@ The hard-filter criteria include:
 
 Thus:
 
-\[
+\$
 x \in \mathcal{C}
 \quad
 \Longleftrightarrow
@@ -140,7 +140,7 @@ x \in \mathcal{C}
 x \in \mathcal{G}
 \;\;\text{and}\;\;
 H(x)=1.
-\]
+\$
 
 The duplicate-rejection criterion is evaluated by molecular identity, using canonicalized molecular representations such as InChI. This prevents rediscovery of training or seed molecules before novelty scoring is even considered.
 
@@ -148,7 +148,7 @@ The duplicate-rejection criterion is evaluated by molecular identity, using cano
 
 For each retained candidate \(x\), the surrogate predicts a vector of target properties:
 
-\[
+\$
 \boldsymbol{\mu}(x)
 =
 \left[
@@ -159,11 +159,11 @@ For each retained candidate \(x\), the surrogate predicts a vector of target pro
 \mu_{f},
 \mu_{S}
 \right],
-\]
+\$
 
 with corresponding uncertainty estimates:
 
-\[
+\$
 \boldsymbol{\sigma}(x)
 =
 \left[
@@ -174,26 +174,26 @@ with corresponding uncertainty estimates:
 \sigma_{f},
 \sigma_{S}
 \right].
-\]
+\$
 
 The targets are:
 
-\[
+\$
 \Delta E_{\mathrm{ST}}, \quad
 T_2-T_1, \quad
 T_1-S_1(\mathrm{SOC}), \quad
 T_2-S_1(\mathrm{SOC}), \quad
 f_{\mathrm{osc}}, \quad
 S.
-\]
+\$
 
 The uncertainties may be conformally rescaled, including scaffold-aware scaling when available:
 
-\[
+\$
 \sigma'_j(x)
 =
 \kappa_j(x)\sigma_j(x),
-\]
+\$
 
 where \(\kappa_j(x)\) is either a global or scaffold-specific calibration factor.
 
@@ -201,19 +201,19 @@ where \(\kappa_j(x)\) is either a global or scaffold-specific calibration factor
 
 Many ranking terms are expressed as posterior feasibility probabilities under a Gaussian predictive approximation:
 
-\[
+\$
 Y_j(x) \sim \mathcal{N}(\mu_j(x), \sigma_j^2(x)).
-\]
+\$
 
 For a target constrained to an interval \([a,b]\), the feasibility probability is:
 
-\[
+\$
 P(a \leq Y_j \leq b)
 =
 \Phi\left(\frac{b-\mu_j}{\sigma_j}\right)
 -
 \Phi\left(\frac{a-\mu_j}{\sigma_j}\right),
-\]
+\$
 
 where \(\Phi\) is the standard normal cumulative distribution function.
 
@@ -221,31 +221,31 @@ where \(\Phi\) is the standard normal cumulative distribution function.
 
 For the default non-inverted regime:
 
-\[
+\$
 p_{\Delta E}
 =
 P(0 \leq \Delta E_{\mathrm{ST}} \leq E_{\max}).
-\]
+\$
 
 For an inverted-singlet design regime:
 
-\[
+\$
 p_{\Delta E}
 =
 P(-E_{\max} \leq \Delta E_{\mathrm{ST}} \leq E_{\max}).
-\]
+\$
 
 ### 5.2 T2–T1 feasibility
 
-\[
+\$
 p_{T_2T_1}
 =
 P(0 \leq T_2-T_1 \leq \tau_{T_2T_1}).
-\]
+\$
 
 ### 5.3 Oscillator-strength feasibility
 
-\[
+\$
 p_f
 =
 P(f_{\mathrm{osc}} \geq f_{\min})
@@ -255,13 +255,13 @@ P(f_{\mathrm{osc}} \geq f_{\min})
 \Phi\left(
 \frac{f_{\min}-\mu_f}{\sigma_f}
 \right).
-\]
+\$
 
 ### 5.4 SOC feasibility
 
 For each SOC channel:
 
-\[
+\$
 p_{\mathrm{SOC},k}
 =
 P(\mathrm{SOC}_k \geq \mathrm{SOC}_{k,\min})
@@ -272,7 +272,7 @@ P(\mathrm{SOC}_k \geq \mathrm{SOC}_{k,\min})
 \frac{\mathrm{SOC}_{k,\min}-\mu_{\mathrm{SOC},k}}
 {\sigma_{\mathrm{SOC},k}}
 \right).
-\]
+\$
 
 Under the default adaptive objective, SOC is reported as a diagnostic and screening signal rather than always being included as an active ranking gate. Under the full `TADF_FoM` objective, SOC may directly enter the acquisition and feasibility score.
 
@@ -280,7 +280,7 @@ Under the default adaptive objective, SOC is reported as a diagnostic and screen
 
 The adaptive objective always applies a singlet-energy window:
 
-\[
+\$
 p_S
 =
 P(S_{\min} \leq S \leq S_{\max})
@@ -288,7 +288,7 @@ P(S_{\min} \leq S \leq S_{\max})
 \Phi\left(\frac{S_{\max}-\mu_S}{\sigma_S}\right)
 -
 \Phi\left(\frac{S_{\min}-\mu_S}{\sigma_S}\right).
-\]
+\$
 
 ## 6. Expected Improvement for ΔE_ST Minimization
 
@@ -296,17 +296,17 @@ For objectives based on minimizing \(\Delta E_{\mathrm{ST}}\), the pipeline uses
 
 Let \(y_b\) be the robust incumbent value, \(\xi\) the exploration margin, and \(\mu_D,\sigma_D\) the predicted mean and uncertainty for \(\Delta E_{\mathrm{ST}}\). Define:
 
-\[
+\$
 \mu_D^{\mathrm{eff}}
 =
 \max(\mu_D, D_{\min}),
-\]
+\$
 
 where \(D_{\min}=0\) in the default non-inverted regime and may be negative under the inverted-singlet option.
 
 The improvement is:
 
-\[
+\$
 I
 =
 y_b
@@ -314,19 +314,19 @@ y_b
 \mu_D^{\mathrm{eff}}
 -
 \xi.
-\]
+\$
 
 Then:
 
-\[
+\$
 Z
 =
 \frac{I}{\sigma_D}.
-\]
+\$
 
 The expected improvement is:
 
-\[
+\$
 \mathrm{EI}_{\Delta E}
 =
 \max
@@ -336,7 +336,7 @@ I\Phi(Z)
 \sigma_D\phi(Z),
 0
 \right],
-\]
+\$
 
 where \(\phi\) is the standard normal probability density function.
 
@@ -348,7 +348,7 @@ For objectives involving the TADF figure of merit, v23 evaluates a logarithmic p
 
 The full SOC-inclusive form is:
 
-\[
+\$
 \mathrm{FoM}_{\mathrm{TADF}}
 =
 \log_{10}(f_{\mathrm{osc}})
@@ -356,11 +356,11 @@ The full SOC-inclusive form is:
 2\log_{10}(\mathrm{SOC}_{\mathrm{eff}})
 -
 2\log_{10}(\Delta E_{\mathrm{ST}}),
-\]
+\$
 
 where:
 
-\[
+\$
 \mathrm{SOC}_{\mathrm{eff}}
 =
 \max
@@ -368,17 +368,17 @@ where:
 T_1-S_1(\mathrm{SOC}),
 T_2-S_1(\mathrm{SOC})
 \right].
-\]
+\$
 
 The predictable-axis form excludes SOC:
 
-\[
+\$
 \mathrm{FoM}_{\mathrm{pred}}
 =
 \log_{10}(f_{\mathrm{osc}})
 -
 2\log_{10}(\Delta E_{\mathrm{ST}}).
-\]
+\$
 
 In practice, numerical floors are applied to prevent logarithmic divergence, and regime constraints prevent physically invalid negative-gap samples from receiving artificial reward.
 
@@ -388,9 +388,9 @@ For nonlinear FoM objectives, expected improvement is estimated by Monte Carlo s
 
 The core acquisition term is constrained expected improvement, denoted:
 
-\[
+\$
 \mathrm{CEI}(x).
-\]
+\$
 
 Its structure depends on the objective.
 
@@ -400,21 +400,21 @@ Under the adaptive objective, \(\Delta E_{\mathrm{ST}}\) and the singlet window 
 
 Let:
 
-\[
+\$
 I_T(x) \in \{0,1\}
-\]
+\$
 
 indicate whether T2–T1 is active, and:
 
-\[
+\$
 I_f(x) \in \{0,1\}
-\]
+\$
 
 indicate whether fOSC is active.
 
 Then the adaptive constrained acquisition can be written conceptually as:
 
-\[
+\$
 \mathrm{CEI}_{\mathrm{adaptive}}
 =
 \mathrm{EI}_{\Delta E}
@@ -429,19 +429,19 @@ C_T^{I_T},
 \;
 C_f^{I_f}
 \right),
-\]
+\$
 
 where:
 
-\[
+\$
 C_T = \{0 \leq T_2-T_1 \leq \tau_{T_2T_1}\},
-\]
+\$
 
 and:
 
-\[
+\$
 C_f = \{f_{\mathrm{osc}} \geq f_{\min}\}.
-\]
+\$
 
 If residual covariance is available, this joint feasibility can be estimated using correlated Monte Carlo sampling. Otherwise, it reduces approximately to a product of marginal probabilities.
 
@@ -449,7 +449,7 @@ If residual covariance is available, this joint feasibility can be estimated usi
 
 For the `dEST_fOSC` objective:
 
-\[
+\$
 \mathrm{CEI}_{\Delta E+f}
 =
 \mathrm{EI}
@@ -459,7 +459,7 @@ p_{\Delta E}
 p_{T_2T_1}
 \cdot
 p_f.
-\]
+\$
 
 SOC is reported but not optimized or gated in this objective.
 
@@ -467,7 +467,7 @@ SOC is reported but not optimized or gated in this objective.
 
 For the full SOC-inclusive objective:
 
-\[
+\$
 \mathrm{CEI}_{\mathrm{TADF}}
 =
 \mathrm{EI}_{\mathrm{FoM}}
@@ -481,7 +481,7 @@ p_f
 p_{\mathrm{SOC},1}
 \cdot
 p_{\mathrm{SOC},2}.
-\]
+\$
 
 This objective is scientifically meaningful only when SOC predictions are sufficiently reliable.
 
@@ -491,7 +491,7 @@ Novelty is computed as a multi-channel band-pass score rather than a simple dist
 
 The Gaussian band-pass function is:
 
-\[
+\$
 g(x;c,s)
 =
 \exp
@@ -501,11 +501,11 @@ g(x;c,s)
 \frac{x-c}{s}
 \right)^2
 \right].
-\]
+\$
 
 The substitution-topology novelty is:
 
-\[
+\$
 N_{\mathrm{subst}}
 =
 0.40d_{\mathrm{parent}}
@@ -513,7 +513,7 @@ N_{\mathrm{subst}}
 0.35d_{\mathrm{seed}}
 +
 0.25d_{\mathrm{seen}},
-\]
+\$
 
 where:
 
@@ -523,7 +523,7 @@ where:
 
 The total novelty score is:
 
-\[
+\$
 \begin{aligned}
 N(x)
 =&
@@ -551,13 +551,13 @@ N(x)
 +
 0.05\min\{1,2d_{\mathrm{core,seed}}\}.
 \end{aligned}
-\]
+\$
 
 This structure rewards candidates that are non-identical, distinct from training chemistry, meaningfully edited relative to the parent, topologically interesting, and not redundant with recently accepted candidates.
 
 The novelty boost used in the final score is bounded:
 
-\[
+\$
 B_{\mathrm{novelty}}
 =
 1
@@ -565,7 +565,7 @@ B_{\mathrm{novelty}}
 0.15
 \cdot
 \mathrm{clip}(N(x),0,0.7).
-\]
+\$
 
 Because the boost is bounded and has a small exponent in the final score, novelty cannot rescue a candidate with zero feasibility or no model trust.
 
@@ -582,11 +582,11 @@ The MR structural quality score, denoted \(Q_{\mathrm{MR}}(x)\), rewards structu
 
 This term is heuristic, but it acts as a structural prior:
 
-\[
+\$
 Q_{\mathrm{MR}}(x)
 \in
 [0,1].
-\]
+\$
 
 It penalizes molecules that are formally valid but structurally weak as MR-TADF candidates.
 
@@ -594,25 +594,25 @@ It penalizes molecules that are formally valid but structurally weak as MR-TADF 
 
 The applicability-domain score is:
 
-\[
+\$
 A_{\mathrm{D}}(x)
 \in
 [0,1].
-\]
+\$
 
 Candidates below a hard AD threshold are removed from ranking eligibility. Candidates in a soft AD band receive a trust penalty.
 
 The pipeline also computes two trust scores:
 
-\[
+\$
 T_{\mathrm{parent}}(x)
-\]
+\$
 
 and:
 
-\[
+\$
 T_{\mathrm{train}}(x).
-\]
+\$
 
 The parent trust score evaluates whether the candidate remains meaningfully related to its parent seed. The training trust score evaluates whether the candidate remains within the learned chemical distribution. If either trust score is zero, the candidate is excluded from strict ranking.
 
@@ -620,7 +620,7 @@ The parent trust score evaluates whether the candidate remains meaningfully rela
 
 The central ranking score is:
 
-\[
+\$
 S_{\mathrm{final}}(x)
 =
 \mathrm{normalize}
@@ -637,31 +637,31 @@ T_{\mathrm{train}}(x)^{0.2}
 \cdot
 B_{\mathrm{novelty}}(x)^{0.1}
 \right].
-\]
+\$
 
 This formula has several important consequences.
 
 First, if:
 
-\[
+\$
 \mathrm{CEI}(x)=0,
-\]
+\$
 
 then:
 
-\[
+\$
 S_{\mathrm{final}}(x)=0.
-\]
+\$
 
 Thus, novelty alone cannot make an infeasible molecule attractive.
 
 Second, if either trust score is zero:
 
-\[
+\$
 T_{\mathrm{parent}}(x)=0
 \quad\text{or}\quad
 T_{\mathrm{train}}(x)=0,
-\]
+\$
 
 then the final score collapses and the candidate becomes ineligible for ranking.
 
@@ -671,7 +671,7 @@ Third, because novelty enters only as a bounded low-exponent boost, the score fa
 
 The validation priority score is:
 
-\[
+\$
 S_{\mathrm{val}}(x)
 =
 \mathrm{normalize}
@@ -684,21 +684,21 @@ T_{\mathrm{parent}}(x)^{0.2}
 \cdot
 A_{\mathrm{D}}(x)^{0.2}
 \right].
-\]
+\$
 
 This score answers a different question from the final score.
 
 The final score asks:
 
-\[
+\$
 \text{Which candidate is best according to the integrated surrogate objective?}
-\]
+\$
 
 The validation priority score asks:
 
-\[
+\$
 \text{Which candidate is most worth validating next?}
-\]
+\$
 
 Thus, \(S_{\mathrm{val}}\) places greater relative emphasis on novelty and validation value, while still requiring predictive promise and applicability-domain credibility.
 
@@ -708,63 +708,63 @@ Before final ranking, candidates must pass integrity and property filters.
 
 For the default non-inverted regime, the ΔE_ST condition is:
 
-\[
+\$
 0
 \leq
 \mu_{\Delta E_{\mathrm{ST}}}
 \leq
 E_{\max},
-\]
+\$
 
 with a stricter design condition:
 
-\[
+\$
 0
 \leq
 \mu_{\Delta E_{\mathrm{ST}}}
 <
 E_{\mathrm{design}}.
-\]
+\$
 
 The uncertainty condition is:
 
-\[
+\$
 \sigma_{\Delta E_{\mathrm{ST}}}
 <
 \sigma_{\max}.
-\]
+\$
 
 Under the adaptive objective, the singlet condition is:
 
-\[
+\$
 S_{\min}
 \leq
 \mu_S
 \leq
 S_{\max}.
-\]
+\$
 
 The T2–T1 filter is applied only when the T2–T1 axis is active:
 
-\[
+\$
 0
 \leq
 \mu_{T_2-T_1}
 <
 \tau_{T_2T_1}.
-\]
+\$
 
 Trust conditions are:
 
-\[
+\$
 T_{\mathrm{parent}}(x) > 0,
-\]
+\$
 
 and:
 
-\[
+\$
 T_{\mathrm{train}}(x) > 0.
-\]
+\$
 
 If no candidates pass the strict property filters, property filters may be relaxed, but trust and AD integrity gates remain active. This prevents out-of-domain molecules from being promoted as fallback candidates.
 
@@ -776,7 +776,7 @@ The scored candidates are partitioned into three disjoint queues.
 
 The exploitation queue is:
 
-\[
+\$
 \mathcal{Q}_{\mathrm{exploit}}
 =
 \operatorname{Top}_{n}
@@ -787,7 +787,7 @@ T_{\mathrm{parent}}(x)>0,
 T_{\mathrm{train}}(x)>0,
 S_{\mathrm{final}}(x)>0
 \right\},
-\]
+\$
 
 ranked by \(S_{\mathrm{final}}\).
 
@@ -797,7 +797,7 @@ These are the highest-confidence candidates for immediate external validation.
 
 After exploitation candidates are removed, the exploration queue is:
 
-\[
+\$
 \mathcal{Q}_{\mathrm{explore}}
 =
 \operatorname{Top}_{n}
@@ -805,7 +805,7 @@ After exploitation candidates are removed, the exploration queue is:
 x:
 x \notin \mathcal{Q}_{\mathrm{exploit}}
 \right\},
-\]
+\$
 
 ranked by novelty score \(N(x)\), subject to AD and trust eligibility.
 
@@ -815,7 +815,7 @@ These candidates are designed to expand chemical space and improve the next acti
 
 After exploitation and exploration candidates are removed, the control queue is selected by parent-core similarity:
 
-\[
+\$
 \mathcal{Q}_{\mathrm{control}}
 =
 \operatorname{Top}_{n}
@@ -826,7 +826,7 @@ x \notin
 \cup
 \mathcal{Q}_{\mathrm{explore}}
 \right\},
-\]
+\$
 
 ranked by parent-core Tanimoto similarity.
 
@@ -836,7 +836,7 @@ These candidates are chemically familiar controls. Disagreement between surrogat
 
 The diverse shortlist is constructed by greedy selection. Let \(Q_i\) be the normalized final score of candidate \(i\), and let \(D(i,j)\) be a multi-view distance between candidates \(i\) and \(j\). For a current selected set \(\mathcal{S}\), the next candidate is chosen by:
 
-\[
+\$
 i^\star
 =
 \arg\max_{i \notin \mathcal{S}}
@@ -847,11 +847,11 @@ i^\star
 \min_{j\in\mathcal{S}}
 D(i,j)
 \right].
-\]
+\$
 
 The distance function combines several molecular views:
 
-\[
+\$
 D(i,j)
 =
 w_wD_{\mathrm{whole}}(i,j)
@@ -863,7 +863,7 @@ w_eD_{\mathrm{edit}}(i,j)
 w_pD_{\mathrm{property}}(i,j)
 +
 w_{ct}D_{\mathrm{coretopo}}(i,j).
-\]
+\$
 
 Here:
 
@@ -881,31 +881,31 @@ In v23, a good candidate is not defined by a single predicted property. It is de
 
 A strong candidate should satisfy:
 
-\[
+\$
 H(x)=1,
-\]
+\$
 
-\[
+\$
 \mathrm{CEI}(x)>0,
-\]
+\$
 
-\[
+\$
 A_D(x) \geq A_{\mathrm{hard}},
-\]
+\$
 
-\[
+\$
 T_{\mathrm{parent}}(x)>0,
-\]
+\$
 
-\[
+\$
 T_{\mathrm{train}}(x)>0,
-\]
+\$
 
 and should achieve a high value of:
 
-\[
+\$
 S_{\mathrm{final}}(x).
-\]
+\$
 
 In practical terms, this means the candidate should have:
 
@@ -937,7 +937,7 @@ The v23 MR-TADF pipeline generates novel molecules through scaffold-aware operat
 
 The central ranking equation is:
 
-\[
+\$
 S_{\mathrm{final}}(x)
 =
 \mathrm{normalize}
@@ -949,7 +949,7 @@ T_{\mathrm{parent}}^{0.3}
 T_{\mathrm{train}}^{0.2}
 B_{\mathrm{novelty}}^{0.1}
 \right].
-\]
+\$
 
 This equation captures the pipeline’s core philosophy: a molecule is valuable only when predicted improvement, physical feasibility, chemical plausibility, novelty, and model reliability align.
 
