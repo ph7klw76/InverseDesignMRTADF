@@ -6,28 +6,7 @@ The v24 pipeline proposes molecular edits, computes electronic and structural de
 
 To score a new molecule, v24 applies models fitted to known molecules to the new structure’s calculated descriptors. The [campaign launcher](01_engine/a13.sh) records the molecular edits, descriptor blocks and selection rules used in the archived red and near-infrared run.
 
-```mermaid
-flowchart TD
-    subgraph training["Learn from known molecules"]
-        A["Descriptor and target workbooks"] --> B["Match molecule IDs and check units"]
-        B --> C["Assemble training features from workbook descriptors,<br/>validated geometries and electronic calculations"]
-        C --> D["Fit one surrogate per property<br/>using its available labels"]
-        C --> E["Test transfer with scaffold-family<br/>and molecular-core holdouts"]
-    end
-    subgraph proposals["Build candidate molecules"]
-        F["Seed structures"] --> G["Apply allowed molecular edits,<br/>including red-shift operators"]
-        G --> H["Generate candidate geometries<br/>and optimize with GFN2-xTB"]
-        H --> I["Assemble matching candidate features<br/>using cached calculations when available"]
-    end
-    D --> J["Predict properties and uncertainties"]
-    I --> J
-    J --> K["Score candidates for the design objective<br/>and check applicability to the training set"]
-    K --> L["Save all_scored.csv"]
-    K --> M{"Any candidates pass<br/>the ranking filters?"}
-    M -->|Yes| N["Rank candidates and select a diverse subset"]
-    M -->|No| O["Report the blocking filters<br/>and an empty shortlist"]
-    K --> Q["Assign eligible candidates to<br/>exploit, explore and control queues"]
-```
+[![v24 workflow showing model training and candidate generation feeding prediction, feasibility checks, ranking and follow-up queues.](docs/v24-workflow.png)](docs/v24-workflow.png)
 
 In the archived run, all 300 structures reached `all_scored.csv`. The closest predicted singlet was **2.049 eV**, above the **2.00 eV** upper limit, so none reached the ranked shortlist. The queues can still identify molecules for follow-up, including exploration and controls.
 
