@@ -1,0 +1,4 @@
+# Preserve the original bytes used by the campaign SHA-256 checks.
+01_engine/** -text
+04_campaigns/** -text
+05_publication/reproduction/.build/audit/** -text
